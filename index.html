@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭记账本 - 温暖小家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 50%, #fd79a8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .history-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .history-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .history-modal.show {
+            display: flex;
+        }
+
+        .history-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-header h2 {
+            margin: 0;
+            color: #6c5ce7;
+        }
+
+        .history-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .year-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .year-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .year-btn:hover {
+            border-color: #6c5ce7;
+            color: #6c5ce7;
+        }
+
+        .year-btn.active {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border-color: #6c5ce7;
+        }
+
+        .yearly-summary {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .yearly-summary .year-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .yearly-summary .year-total {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .person-yearly-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .person-yearly-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .person-yearly-card .person-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .person-yearly-card .person-amount {
+            font-size: 20px;
+            font-weight: bold;
+            color: #6c5ce7;
+        }
+
+        .monthly-breakdown {
+            margin-top: 20px;
+        }
+
+        .monthly-breakdown h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .monthly-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .month-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .month-card .month-name {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .month-card .month-amount {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .month-card.no-data {
+            opacity: 0.5;
+        }
+
+        .calendar-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .current-date {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .calendar-day:hover {
+            background: #e8f5e9;
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.4;
+        }
+
+        .weekday {
+            background: #e9ecef;
+            color: #636e72;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .person-section {
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .person-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+            color: white;
+        }
+
+        .person-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .person-info {
+            flex: 1;
+        }
+
+        .person-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .person-total {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .record-list {
+            padding: 10px;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.2s;
+        }
+
+        .record-item:hover {
+            background: #fafafa;
+        }
+
+        .record-item:last-child {
+            border-bottom: none;
+        }
+
+        .record-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .record-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .record-category {
+            font-size: 14px;
+            color: #636e72;
+            margin-bottom: 2px;
+        }
+
+        .record-purpose {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2d3436;
+        }
+
+        .record-amount {
+            font-size: 18px;
+            font-weight: 600;
+            color: #e17055;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            color: #636e72;
+            font-size: 16px;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .add-btn:hover {
+            border-color: #6c5ce7;
+            color: #6c5ce7;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2d3436;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .category-option {
+            padding: 15px 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .category-option:hover {
+            border-color: #6c5ce7;
+            background: #f8f9fa;
+        }
+
+        .category-option.selected {
+            border-color: #6c5ce7;
+            background: #f0f0ff;
+        }
+
+        .category-option .category-icon {
+            margin: 0 auto 8px;
+        }
+
+        .category-option .category-name {
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .custom-category-input {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .total-title {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        .person-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .person-tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            background: #e9ecef;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .person-tab:hover {
+            background: #dee2e6;
+        }
+
+        .person-tab.active {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+        }
+
+        .family-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #636e72;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #ff6b6b;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a5a;
+            transform: scale(1.1);
+        }
+
+        .yearly-section {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .yearly-title {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .yearly-amount {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .yearly-person-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .yearly-person-item {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .yearly-person-name {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .yearly-person-amount {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .category-group {
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .category-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .category-group-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-group-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .category-group-name {
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .category-group-total {
+            font-weight: 600;
+            color: #e17055;
+            font-size: 16px;
+        }
+
+        .record-date {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 4px;
+        }
+
+        .common-purpose {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #e9ecef;
+        }
+
+        .common-purpose.show {
+            display: block;
+        }
+
+        .common-purpose-label {
+            font-size: 14px;
+            color: #636e72;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .common-purpose-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .common-purpose-tag {
+            padding: 6px 14px;
+            background: #f1f3f4;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .common-purpose-tag:hover {
+            background: #e8eaed;
+            transform: translateY(-1px);
+        }
+
+        .common-purpose-tag.selected {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+        }
+
+        .add-purpose-btn {
+            padding: 6px 14px;
+            background: #fff;
+            border: 1px dashed #ccc;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #6c5ce7;
+            transition: all 0.2s;
+        }
+
+        .add-purpose-btn:hover {
+            background: #f0f0ff;
+            border-color: #6c5ce7;
+        }
+
+        .add-purpose-input {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .add-purpose-input.show {
+            display: block;
+        }
+
+        .add-purpose-input input {
+            width: calc(100% - 80px);
+            padding: 8px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .add-purpose-input button {
+            padding: 8px 16px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .category-option.custom-category {
+            position: relative;
+        }
+
+        .category-option.custom-category .delete-category-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-option.custom-category:hover .delete-category-btn {
+            display: flex;
+        }
+
+        .category-option.custom-category .delete-category-btn:hover {
+            background: #ee5a5a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="family-icon">🏠</div>
+            <h1>温馨小家记账本</h1>
+            <p>记录生活的点点滴滴，让爱更有温度</p>
+            <button class="history-btn" onclick="openHistoryModal()">📊 历史账单</button>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+                <div class="current-date" id="currentDate">2026年5月</div>
+                <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid">
+                <div class="calendar-day weekday">日</div>
+                <div class="calendar-day weekday">一</div>
+                <div class="calendar-day weekday">二</div>
+                <div class="calendar-day weekday">三</div>
+                <div class="calendar-day weekday">四</div>
+                <div class="calendar-day weekday">五</div>
+                <div class="calendar-day weekday">六</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="person-tabs" id="personTabs">
+                <button class="person-tab active" data-person="董帅帅">董帅帅</button>
+                <button class="person-tab" data-person="白仲敏">白仲敏</button>
+                <button class="person-tab" data-person="董艺">董艺</button>
+                <button class="person-tab" data-person="董婷">董婷</button>
+                <button class="person-tab" data-person="董蕾">董蕾</button>
+            </div>
+
+            <div class="person-section" id="personSection">
+                <div class="person-header">
+                    <div class="person-icon">👨‍🦰</div>
+                    <div class="person-info">
+                        <div class="person-name" id="currentPersonName">支出给 董帅帅</div>
+                        <div class="person-total" id="currentPersonTotal">¥0.00</div>
+                    </div>
+                </div>
+                <div class="record-list" id="recordList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>暂无记录，点击下方按钮添加记账</p>
+                    </div>
+                </div>
+                <button class="add-btn" onclick="openAddModal()">+ 添加记账</button>
+            </div>
+
+            <div class="total-section">
+                <div class="total-title">本月家庭总支出</div>
+                <div class="total-amount" id="totalAmount">¥0.00</div>
+            </div>
+
+            <div class="yearly-section">
+                <div class="yearly-title" id="yearlyTitle">2026年家庭总支出</div>
+                <div class="yearly-amount" id="yearlyAmount">¥0.00</div>
+                <div class="yearly-person-list" id="yearlyPersonList">
+                    <div class="yearly-person-item">
+                        <div class="yearly-person-name">董帅帅</div>
+                        <div class="yearly-person-amount" id="yearlyAmount_董帅帅">¥0.00</div>
+                    </div>
+                    <div class="yearly-person-item">
+                        <div class="yearly-person-name">白仲敏</div>
+                        <div class="yearly-person-amount" id="yearlyAmount_白仲敏">¥0.00</div>
+                    </div>
+                    <div class="yearly-person-item">
+                        <div class="yearly-person-name">董艺</div>
+                        <div class="yearly-person-amount" id="yearlyAmount_董艺">¥0.00</div>
+                    </div>
+                    <div class="yearly-person-item">
+                        <div class="yearly-person-name">董婷</div>
+                        <div class="yearly-person-amount" id="yearlyAmount_董婷">¥0.00</div>
+                    </div>
+                    <div class="yearly-person-item">
+                        <div class="yearly-person-name">董蕾</div>
+                        <div class="yearly-person-amount" id="yearlyAmount_董蕾">¥0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-modal" id="historyModal">
+            <div class="history-content">
+                <div class="history-header">
+                    <h2>📊 历史账单</h2>
+                    <button class="history-close" onclick="closeHistoryModal()">✕</button>
+                </div>
+                <div class="year-selector" id="yearSelector">
+                </div>
+                <div class="yearly-summary" id="yearlySummary">
+                    <div class="year-label">年度总支出</div>
+                    <div class="year-total" id="historyYearTotal">¥0.00</div>
+                </div>
+                <div class="person-yearly-list" id="personYearlyList">
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="addModal">
+        <div class="modal-content">
+            <div class="modal-title">添加记账</div>
+            
+            <div class="form-group">
+                <label>选择分类</label>
+                <div class="category-grid" id="categoryGrid">
+                    <div class="category-option" data-category="教育" data-icon="📚">
+                        <div class="category-icon" style="background: #ffeaa7;">📚</div>
+                        <div class="category-name">教育</div>
+                    </div>
+                    <div class="category-option" data-category="餐饮" data-icon="🍽️">
+                        <div class="category-icon" style="background: #fab1a0;">🍽️</div>
+                        <div class="category-name">餐饮</div>
+                    </div>
+                    <div class="category-option" data-category="交通" data-icon="🚗">
+                        <div class="category-icon" style="background: #fd79a8;">🚗</div>
+                        <div class="category-name">交通</div>
+                    </div>
+                    <div class="category-option" data-category="购物" data-icon="🛍️">
+                        <div class="category-icon" style="background: #a29bfe;">🛍️</div>
+                        <div class="category-name">购物</div>
+                    </div>
+                    <div class="category-option" data-category="医疗" data-icon="💊">
+                        <div class="category-icon" style="background: #00b894;">💊</div>
+                        <div class="category-name">医疗</div>
+                    </div>
+                    <div class="category-option" data-category="娱乐" data-icon="🎮">
+                        <div class="category-icon" style="background: #fdcb6e;">🎮</div>
+                        <div class="category-name">娱乐</div>
+                    </div>
+                    <div class="category-option" data-category="住房" data-icon="🏠">
+                        <div class="category-icon" style="background: #74b9ff;">🏠</div>
+                        <div class="category-name">住房</div>
+                    </div>
+                    <div class="category-option" data-category="化妆品" data-icon="💄">
+                        <div class="category-icon" style="background: #fd79a8;">💄</div>
+                        <div class="category-name">化妆品</div>
+                    </div>
+                    <div class="category-option" data-category="红白礼" data-icon="🎁">
+                        <div class="category-icon" style="background: #ff6b6b;">🎁</div>
+                        <div class="category-name">红白礼</div>
+                    </div>
+                    <div class="category-option custom-add" data-category="custom">
+                        <div class="category-icon" style="background: #dfe6e9;">➕</div>
+                        <div class="category-name">自定义</div>
+                    </div>
+                </div>
+                
+                <div class="common-purpose" id="commonPurpose">
+                </div>
+                <div class="custom-category-input" id="customCategoryInput">
+                    <input type="text" id="customCategoryName" placeholder="输入自定义类别名称">
+                    <button class="btn btn-secondary" style="margin-top: 10px; width: 100%;" onclick="addCustomCategoryOnly()">仅添加类别</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>用途说明</label>
+                <input type="text" id="purposeInput" placeholder="例如：学费、生活费、购物等">
+            </div>
+
+            <div class="form-group">
+                <label>金额 (元)</label>
+                <input type="number" id="amountInput" placeholder="0.00" step="0.01" min="0">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="closeAddModal()">取消</button>
+                <button class="btn btn-primary" onclick="addRecord()">确定添加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            '教育': { icon: '📚', color: '#ffeaa7' },
+            '餐饮': { icon: '🍽️', color: '#fab1a0' },
+            '交通': { icon: '🚗', color: '#fd79a8' },
+            '购物': { icon: '🛍️', color: '#a29bfe' },
+            '医疗': { icon: '💊', color: '#00b894' },
+            '娱乐': { icon: '🎮', color: '#fdcb6e' },
+            '住房': { icon: '🏠', color: '#74b9ff' },
+            '化妆品': { icon: '💄', color: '#fd79a8' },
+            '红白礼': { icon: '🎁', color: '#ff6b6b' }
+        };
+
+        const defaultCommonPurposes = {
+            '医疗': ['养老保险', '合作医疗'],
+            '住房': ['水电燃气', '日用品'],
+            '交通': ['汽油']
+        };
+        
+        const commonPurposes = JSON.parse(localStorage.getItem('commonPurposes')) || JSON.parse(JSON.stringify(defaultCommonPurposes));
+
+        const customCategories = JSON.parse(localStorage.getItem('customCategories')) || {};
+        let currentYear = 2026;
+        let currentMonth = 4;
+        let currentPerson = '董帅帅';
+        let records = JSON.parse(localStorage.getItem('records')) || {
+            '董帅帅': [],
+            '白仲敏': [],
+            '董艺': [],
+            '董婷': [],
+            '董蕾': []
+        };
+        
+        let yearlyRecords = JSON.parse(localStorage.getItem('yearlyRecords')) || {
+            '董帅帅': [],
+            '白仲敏': [],
+            '董艺': [],
+            '董婷': [],
+            '董蕾': []
+        };
+
+        function initCalendar() {
+            const today = new Date();
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth();
+            renderCalendar();
+            restoreCustomCategories();
+        }
+
+        function restoreCustomCategories() {
+            const categoryGrid = document.getElementById('categoryGrid');
+            const customAddBtn = categoryGrid.querySelector('.custom-add');
+            
+            Object.keys(customCategories).forEach(customName => {
+                const catInfo = customCategories[customName];
+                categories[customName] = catInfo;
+                
+                const newOption = document.createElement('div');
+                newOption.className = 'category-option custom-category';
+                newOption.dataset.category = customName;
+                newOption.dataset.icon = catInfo.icon;
+                newOption.innerHTML = `
+                    <div class="category-icon" style="background: ${catInfo.color};">${catInfo.icon}</div>
+                    <div class="category-name">${customName}</div>
+                    <button class="delete-category-btn" onclick="deleteCustomCategory('${customName}', this)">✕</button>
+                `;
+                
+                categoryGrid.insertBefore(newOption, customAddBtn);
+            });
+        }
+
+        function renderCalendar() {
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const today = new Date();
+            
+            document.getElementById('currentDate').textContent = `${currentYear}年${currentMonth + 1}月`;
+            
+            const grid = document.getElementById('calendarGrid');
+            while (grid.children.length > 7) {
+                grid.removeChild(grid.lastChild);
+            }
+            
+            const startDay = firstDay.getDay();
+            const prevMonthLastDay = new Date(currentYear, currentMonth, 0).getDate();
+            
+            for (let i = startDay - 1; i >= 0; i--) {
+                const day = prevMonthLastDay - i;
+                const div = document.createElement('div');
+                div.className = 'calendar-day other-month';
+                div.textContent = day;
+                grid.appendChild(div);
+            }
+            
+            for (let i = 1; i <= lastDay.getDate(); i++) {
+                const div = document.createElement('div');
+                div.className = 'calendar-day';
+                div.textContent = i;
+                
+                const isToday = today.getFullYear() === currentYear && 
+                               today.getMonth() === currentMonth && 
+                               today.getDate() === i;
+                if (isToday) {
+                    div.classList.add('today');
+                }
+                
+                grid.appendChild(div);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+            updateTotals();
+        }
+
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'flex';
+            document.getElementById('customCategoryInput').style.display = 'none';
+            
+            const options = document.querySelectorAll('.category-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('purposeInput').value = '';
+            document.getElementById('amountInput').value = '';
+            document.getElementById('customCategoryName').value = '';
+        }
+
+        document.getElementById('categoryGrid').addEventListener('click', (e) => {
+            const option = e.target.closest('.category-option');
+            if (!option) return;
+            
+            document.querySelectorAll('.category-option').forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            
+            const category = option.dataset.category;
+            const commonPurposeDiv = document.getElementById('commonPurpose');
+            document.getElementById('purposeInput').value = '';
+            
+            if (category === 'custom') {
+                document.getElementById('customCategoryInput').style.display = 'block';
+                commonPurposeDiv.classList.remove('show');
+            } else {
+                document.getElementById('customCategoryInput').style.display = 'none';
+                
+                const purposes = commonPurposes[category] || [];
+                commonPurposeDiv.innerHTML = `
+                    <div class="common-purpose-label">常用选项：</div>
+                    <div class="common-purpose-tags">
+                        ${purposes.map(p => `<span class="common-purpose-tag">${p}</span>`).join('')}
+                        <span class="add-purpose-btn" onclick="showAddPurposeInput('${category}')">+ 添加常用选项</span>
+                    </div>
+                    <div class="add-purpose-input" id="addPurposeInput">
+                        <input type="text" id="newPurposeName" placeholder="输入常用选项名称">
+                        <button onclick="addCustomPurpose('${category}')">添加</button>
+                    </div>
+                `;
+                commonPurposeDiv.classList.add('show');
+                
+                document.querySelectorAll('.common-purpose-tag').forEach(tag => {
+                    tag.addEventListener('click', () => {
+                        document.querySelectorAll('.common-purpose-tag').forEach(t => t.classList.remove('selected'));
+                        tag.classList.add('selected');
+                        document.getElementById('purposeInput').value = tag.textContent;
+                    });
+                });
+            }
+        });
+
+        function showAddPurposeInput(category) {
+            document.getElementById('addPurposeInput').classList.add('show');
+            document.getElementById('newPurposeName').focus();
+        }
+
+        function addCustomPurpose(category) {
+            const newPurpose = document.getElementById('newPurposeName').value.trim();
+            if (!newPurpose) {
+                alert('请输入常用选项名称');
+                return;
+            }
+            
+            if (!commonPurposes[category]) {
+                commonPurposes[category] = [];
+            }
+            
+            if (commonPurposes[category].includes(newPurpose)) {
+                alert('该常用选项已存在');
+                return;
+            }
+            
+            commonPurposes[category].push(newPurpose);
+            localStorage.setItem('commonPurposes', JSON.stringify(commonPurposes));
+            
+            document.getElementById('newPurposeName').value = '';
+            document.getElementById('addPurposeInput').classList.remove('show');
+            
+            document.querySelectorAll('.category-option').forEach(opt => {
+                if (opt.dataset.category === category) {
+                    opt.click();
+                }
+            });
+        }
+
+        function addCustomCategoryOnly() {
+            const customName = document.getElementById('customCategoryName').value.trim();
+            if (!customName) {
+                alert('请输入自定义类别名称');
+                return;
+            }
+            
+            if (categories[customName]) {
+                alert('该类别已存在');
+                return;
+            }
+            
+            categories[customName] = { icon: '📌', color: '#dfe6e9' };
+            customCategories[customName] = { icon: '📌', color: '#dfe6e9' };
+            
+            const categoryGrid = document.getElementById('categoryGrid');
+            const customAddBtn = categoryGrid.querySelector('.custom-add');
+            
+            const newOption = document.createElement('div');
+            newOption.className = 'category-option custom-category';
+            newOption.dataset.category = customName;
+            newOption.dataset.icon = '📌';
+            newOption.innerHTML = `
+                <div class="category-icon" style="background: #dfe6e9;">📌</div>
+                <div class="category-name">${customName}</div>
+                <button class="delete-category-btn" onclick="deleteCustomCategory('${customName}', this)">✕</button>
+            `;
+            
+            categoryGrid.insertBefore(newOption, customAddBtn);
+            
+            document.getElementById('customCategoryName').value = '';
+            document.getElementById('customCategoryInput').style.display = 'none';
+            
+            document.querySelectorAll('.category-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            newOption.classList.add('selected');
+            
+            const commonPurposeDiv = document.getElementById('commonPurpose');
+            commonPurposeDiv.innerHTML = `
+                <div class="common-purpose-label">常用选项：</div>
+                <div class="common-purpose-tags">
+                    <span class="add-purpose-btn" onclick="showAddPurposeInput('${customName}')">+ 添加常用选项</span>
+                </div>
+                <div class="add-purpose-input" id="addPurposeInput">
+                    <input type="text" id="newPurposeName" placeholder="输入常用选项名称">
+                    <button onclick="addCustomPurpose('${customName}')">添加</button>
+                </div>
+            `;
+            commonPurposeDiv.classList.add('show');
+            
+            saveData();
+            alert(`已成功添加类别「${customName}」`);
+        }
+
+        function deleteCustomCategory(categoryName, btn) {
+            if (!confirm(`确定删除类别「${categoryName}」吗？`)) {
+                return;
+            }
+            
+            delete categories[categoryName];
+            delete customCategories[categoryName];
+            delete commonPurposes[categoryName];
+            
+            const categoryGrid = document.getElementById('categoryGrid');
+            btn.parentElement.remove();
+            
+            document.querySelectorAll('.category-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.getElementById('commonPurpose').classList.remove('show');
+            
+            saveData();
+            alert(`已成功删除类别「${categoryName}」`);
+        }
+
+        function addRecord() {
+            let category = '';
+            let icon = '';
+            let color = '#dfe6e9';
+            
+            const selected = document.querySelector('.category-option.selected');
+            if (selected.dataset.category === 'custom') {
+                const customName = document.getElementById('customCategoryName').value.trim();
+                if (!customName) {
+                    alert('请输入自定义类别名称');
+                    return;
+                }
+                category = customName;
+                icon = '📌';
+                customCategories[customName] = { icon: '📌', color: '#dfe6e9' };
+            } else {
+                category = selected.dataset.category;
+                const catInfo = categories[category];
+                icon = catInfo.icon;
+                color = catInfo.color;
+            }
+            
+            const purpose = document.getElementById('purposeInput').value.trim();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            
+            if (!purpose) {
+                alert('请输入用途说明');
+                return;
+            }
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('请输入有效金额');
+                return;
+            }
+            
+            const record = {
+                category,
+                icon,
+                color,
+                purpose,
+                amount,
+                date: new Date().toLocaleDateString(),
+                year: currentYear,
+                month: currentMonth
+            };
+            
+            records[currentPerson].push(record);
+            yearlyRecords[currentPerson].push(record);
+            saveData();
+            closeAddModal();
+            renderRecords();
+            updateTotals();
+        }
+
+        function renderRecords() {
+            const list = document.getElementById('recordList');
+            list.innerHTML = '';
+            
+            if (records[currentPerson].length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>暂无记录，点击下方按钮添加记账</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const categoryGroups = {};
+            records[currentPerson].forEach((record, index) => {
+                if (!categoryGroups[record.category]) {
+                    categoryGroups[record.category] = {
+                        icon: record.icon,
+                        color: record.color,
+                        records: []
+                    };
+                }
+                categoryGroups[record.category].records.push({ ...record, originalIndex: index });
+            });
+            
+            Object.keys(categoryGroups).forEach(category => {
+                const group = categoryGroups[category];
+                const totalAmount = group.records.reduce((sum, r) => sum + r.amount, 0);
+                
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'category-group';
+                
+                groupDiv.innerHTML = `
+                    <div class="category-group-header">
+                        <div class="category-group-left">
+                            <div class="category-group-icon" style="background: ${group.color};">${group.icon}</div>
+                            <div class="category-group-name">${category}</div>
+                        </div>
+                        <div class="category-group-total">¥${totalAmount.toFixed(2)}</div>
+                    </div>
+                `;
+                
+                const recordsContainer = document.createElement('div');
+                recordsContainer.className = 'record-list';
+                
+                group.records.forEach(record => {
+                    const item = document.createElement('div');
+                    item.className = 'record-item';
+                    item.innerHTML = `
+                        <div class="record-left">
+                            <div class="record-detail">
+                                <div class="record-purpose">${record.purpose}</div>
+                                <div class="record-date">📅 ${record.date}</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="record-amount">¥${record.amount.toFixed(2)}</div>
+                            <button class="delete-btn" onclick="deleteRecord(${record.originalIndex})">✕</button>
+                        </div>
+                    `;
+                    recordsContainer.appendChild(item);
+                });
+                
+                groupDiv.appendChild(recordsContainer);
+                list.appendChild(groupDiv);
+            });
+        }
+
+        function deleteRecord(index) {
+            if (confirm('确定删除这条记录吗？')) {
+                const record = records[currentPerson][index];
+                records[currentPerson].splice(index, 1);
+                
+                const yearlyIndex = yearlyRecords[currentPerson].findIndex(r => 
+                    r.date === record.date && r.purpose === record.purpose && r.amount === record.amount
+                );
+                if (yearlyIndex !== -1) {
+                    yearlyRecords[currentPerson].splice(yearlyIndex, 1);
+                }
+                
+                saveData();
+                renderRecords();
+                updateTotals();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('records', JSON.stringify(records));
+            localStorage.setItem('yearlyRecords', JSON.stringify(yearlyRecords));
+            localStorage.setItem('customCategories', JSON.stringify(customCategories));
+            localStorage.setItem('commonPurposes', JSON.stringify(commonPurposes));
+        }
+
+        function openHistoryModal() {
+            document.getElementById('historyModal').classList.add('show');
+            renderHistoryYears();
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('show');
+        }
+
+        function renderHistoryYears() {
+            const years = getAvailableYears();
+            const yearSelector = document.getElementById('yearSelector');
+            yearSelector.innerHTML = '';
+            
+            const currentYear = new Date().getFullYear();
+            
+            for (let year = currentYear; year >= 2020; year--) {
+                const btn = document.createElement('button');
+                btn.className = `year-btn ${year === currentYear ? 'active' : ''}`;
+                btn.textContent = year + '年';
+                btn.onclick = () => {
+                    document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderHistoryData(year);
+                };
+                yearSelector.appendChild(btn);
+            }
+            
+            renderHistoryData(currentYear);
+        }
+
+        function getAvailableYears() {
+            const years = new Set();
+            years.add(new Date().getFullYear());
+            
+            Object.keys(yearlyRecords).forEach(person => {
+                yearlyRecords[person].forEach(record => {
+                    if (record.year) {
+                        years.add(record.year);
+                    }
+                });
+            });
+            
+            return Array.from(years).sort((a, b) => b - a);
+        }
+
+        function renderHistoryData(year) {
+            const people = ['董帅帅', '白仲敏', '董艺', '董婷', '董蕾'];
+            
+            let yearTotal = 0;
+            const personTotals = {};
+            const personMonthlyData = {};
+            
+            people.forEach(person => {
+                personTotals[person] = 0;
+                personMonthlyData[person] = {};
+                
+                yearlyRecords[person].forEach(record => {
+                    if (record.year === year) {
+                        personTotals[person] += record.amount;
+                        yearTotal += record.amount;
+                        
+                        const month = record.month;
+                        if (!personMonthlyData[person][month]) {
+                            personMonthlyData[person][month] = 0;
+                        }
+                        personMonthlyData[person][month] += record.amount;
+                    }
+                });
+            });
+            
+            document.getElementById('historyYearTotal').textContent = `¥${yearTotal.toFixed(2)}`;
+            
+            const personList = document.getElementById('personYearlyList');
+            personList.innerHTML = '';
+            
+            people.forEach(person => {
+                const card = document.createElement('div');
+                card.className = 'person-yearly-card';
+                card.innerHTML = `
+                    <div class="person-name">${person}</div>
+                    <div class="person-amount">¥${personTotals[person].toFixed(2)}</div>
+                `;
+                
+                card.onclick = () => {
+                    showMonthlyBreakdown(person, year, personMonthlyData[person]);
+                };
+                
+                personList.appendChild(card);
+            });
+        }
+
+        function showMonthlyBreakdown(person, year, monthlyData) {
+            const monthNames = ['一月', '二月', '三月', '四月', '五月', '六月', 
+                               '七月', '八月', '九月', '十月', '十一月', '十二月'];
+            
+            let breakdownHTML = `
+                <div class="monthly-breakdown">
+                    <h3>${person} - ${year}年月度支出明细</h3>
+                    <div class="monthly-grid">
+            `;
+            
+            for (let month = 0; month < 12; month++) {
+                const amount = monthlyData[month] || 0;
+                breakdownHTML += `
+                    <div class="month-card ${amount === 0 ? 'no-data' : ''}">
+                        <div class="month-name">${monthNames[month]}</div>
+                        <div class="month-amount">¥${amount.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+            
+            breakdownHTML += `</div></div>`;
+            
+            document.getElementById('personYearlyList').innerHTML = breakdownHTML;
+        }
+
+        function updateTotals() {
+            const personTotal = records[currentPerson].reduce((sum, r) => sum + r.amount, 0);
+            document.getElementById('currentPersonTotal').textContent = `¥${personTotal.toFixed(2)}`;
+            
+            let allTotal = 0;
+            Object.values(records).forEach(personRecords => {
+                allTotal += personRecords.reduce((sum, r) => sum + r.amount, 0);
+            });
+            document.getElementById('totalAmount').textContent = `¥${allTotal.toFixed(2)}`;
+            
+            document.getElementById('yearlyTitle').textContent = `${currentYear}年家庭总支出`;
+            
+            let yearlyAllTotal = 0;
+            const personNames = ['董帅帅', '白仲敏', '董艺', '董婷', '董蕾'];
+            personNames.forEach(name => {
+                const yearlyPersonTotal = yearlyRecords[name].reduce((sum, r) => sum + r.amount, 0);
+                document.getElementById(`yearlyAmount_${name}`).textContent = `¥${yearlyPersonTotal.toFixed(2)}`;
+                yearlyAllTotal += yearlyPersonTotal;
+            });
+            document.getElementById('yearlyAmount').textContent = `¥${yearlyAllTotal.toFixed(2)}`;
+        }
+
+        const personIcons = {
+            '董帅帅': '👨‍🦰',
+            '白仲敏': '👩‍🦰',
+            '董艺': '👧',
+            '董婷': '👧',
+            '董蕾': '👧'
+        };
+
+        document.querySelectorAll('.person-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.person-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                currentPerson = tab.dataset.person;
+                document.getElementById('currentPersonName').textContent = `支出给 ${currentPerson}`;
+                document.querySelector('.person-icon').textContent = personIcons[currentPerson];
+                renderRecords();
+                updateTotals();
+            });
+        });
+
+        initCalendar();
+    </script>
+</body>
+</html>
